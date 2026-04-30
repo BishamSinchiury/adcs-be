@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'Users',
     'corsheaders',
-    'rest_framework'
+    'rest_framework',
+    'students'
 ]
 AUTH_USER_MODEL = 'Users.CustomUser'
 
@@ -91,7 +92,28 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
     ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
 }
+
+# CSRF settings for cross-origin React frontend
+# CSRF_COOKIE_HTTPONLY=False lets JavaScript read the token from the cookie
+CSRF_COOKIE_HTTPONLY = False
+
+# SameSite=None (Python None, not the string) means Django will NOT include a
+# SameSite attribute on the cookie at all. This lets the session and CSRF cookies
+# flow freely in local development where frontend (port 5173) and backend (port 8000)
+# are on different ports of localhost.
+# In production, you would set this to 'Lax' or 'None' (string) with Secure=True.
+CSRF_COOKIE_SAMESITE = None      # None (Python None) = omit SameSite attribute
+SESSION_COOKIE_SAMESITE = None   # None (Python None) = omit SameSite attribute
+
+# Allow CSRF from the React dev server
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
 
 
 # Password validation
@@ -136,3 +158,10 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 CORS_ALLOW_CREDENTIALS = True
+
+# settings.py
+SESSION_COOKIE_SAMESITE = 'None'   # string 'None', not Python None
+SESSION_COOKIE_SECURE = True        # REQUIRED with SameSite=None
+
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = True
